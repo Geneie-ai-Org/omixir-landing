@@ -1,3 +1,5 @@
+import { Box, Container, Heading, Image, Text } from "@chakra-ui/react";
+
 import { Reveal } from "@/components/reveal";
 
 const PEOPLE = [
@@ -43,47 +45,135 @@ const PEOPLE = [
   },
 ];
 
+const EASE = "cubic-bezier(0.23, 1, 0.32, 1)";
+
+const hoverBehaviour = {
+  "@media (hover: hover) and (pointer: fine)": {
+    "& .person": { transition: `opacity 250ms ${EASE}, scale 250ms ${EASE}` },
+    "& .person img": { transition: `filter 250ms ${EASE}, scale 250ms ${EASE}` },
+    "&:has(.person:hover) .person:not(:hover)": { opacity: 0.5, scale: "0.98" },
+    "&:has(.person:hover) .person:not(:hover) img": { filter: "blur(3px)", scale: "1.06" },
+    "& .person-focus": {
+      position: "absolute",
+      inset: "0 0 auto 0",
+      margin: 0,
+      padding: "1rem 1rem 2.75rem",
+      borderRadius: "0.75rem 0.75rem 0 0",
+      background:
+        "linear-gradient(to bottom, color-mix(in oklab, var(--chakra-colors-bg) 97%, transparent), color-mix(in oklab, var(--chakra-colors-bg) 94%, transparent) 70%, transparent)",
+      color: "var(--chakra-colors-fg)",
+      opacity: 0,
+      translate: "0 6px",
+      pointerEvents: "none",
+      transition: `opacity 200ms ${EASE}, translate 250ms ${EASE}`,
+    },
+    "& .person:hover .person-focus, & .person:focus-within .person-focus": {
+      opacity: 1,
+      translate: "none",
+    },
+  },
+} as const;
+
 export function Team() {
   return (
-    <section id="team" className="scroll-mt-16 border-t border-border bg-surface-band">
-      <div className="mx-auto max-w-6xl px-6 py-20">
-        <h2 className="max-w-4xl text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+    <Box
+      as="section"
+      id="team"
+      scrollMarginTop="16"
+      borderTopWidth="1px"
+      borderColor="border"
+      bg="bg.subtle"
+    >
+      <Container maxW="6xl" px="6" py="20">
+        <Heading
+          as="h2"
+          maxW="4xl"
+          fontSize={{ base: "3xl", md: "4xl" }}
+          fontWeight="bold"
+          letterSpacing="tight"
+          color="fg"
+        >
           The team spans genetics, bioinformatics and AI/ML
-        </h2>
+        </Heading>
         <Reveal
           stagger
           as="ul"
-          className="team mt-10 grid grid-cols-2 items-start gap-x-4 gap-y-8 md:gap-6 lg:grid-cols-4"
+          mt="10"
+          display="grid"
+          alignItems="start"
+          columnGap={{ base: "4", md: "6" }}
+          rowGap={{ base: "8", md: "6" }}
+          gridTemplateColumns={{ base: "repeat(2, 1fr)", lg: "repeat(4, 1fr)" }}
+          listStyle="none"
+          css={hoverBehaviour}
         >
           {PEOPLE.map((p) => (
-            <li key={p.name} className="person relative">
-              <figure className="relative isolate m-0 overflow-hidden rounded-xl bg-card">
-                <img
+            <Box as="li" key={p.name} className="person" position="relative">
+              <Box
+                as="figure"
+                position="relative"
+                isolation="isolate"
+                m="0"
+                overflow="hidden"
+                borderRadius="xl"
+                bg="bg.panel"
+              >
+                <Image
                   src={p.img}
                   alt={`Portrait of ${p.name}`}
-                  width={p.width}
-                  height={p.height}
+                  htmlWidth={p.width}
+                  htmlHeight={p.height}
                   loading="lazy"
                   decoding="async"
-                  className="block aspect-[4/5] w-full object-cover object-top"
+                  display="block"
+                  w="full"
+                  aspectRatio="4 / 5"
+                  objectFit="cover"
+                  objectPosition="top"
                 />
-                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background/90 via-background/70 to-transparent px-4 pb-3.5 pt-10">
-                  <h3 className="text-base font-semibold text-foreground md:text-lg">{p.name}</h3>
-                  <div className="mt-1 text-sm font-medium text-secondary">{p.role}</div>
-                </figcaption>
-              </figure>
-              <ul className="mt-3 grid gap-1 text-[13.5px] text-muted-foreground">
+                <Box
+                  as="figcaption"
+                  position="absolute"
+                  insetX="0"
+                  bottom="0"
+                  px="4"
+                  pb="3.5"
+                  pt="10"
+                  bgImage="linear-gradient(to top, color-mix(in oklab, var(--chakra-colors-bg) 90%, transparent), color-mix(in oklab, var(--chakra-colors-bg) 70%, transparent), transparent)"
+                >
+                  <Heading
+                    as="h3"
+                    fontSize={{ base: "md", md: "lg" }}
+                    fontWeight="semibold"
+                    color="fg"
+                  >
+                    {p.name}
+                  </Heading>
+                  <Text mt="1" fontSize="sm" fontWeight="medium" color="data.fg">
+                    {p.role}
+                  </Text>
+                </Box>
+              </Box>
+              <Box
+                as="ul"
+                mt="3"
+                display="grid"
+                gap="1"
+                fontSize="13.5px"
+                color="fg.muted"
+                listStyle="none"
+              >
                 {p.credentials.map((c) => (
                   <li key={c}>{c}</li>
                 ))}
-              </ul>
-              <p className="person-focus mt-3 text-sm leading-relaxed text-foreground/80">
+              </Box>
+              <Text className="person-focus" mt="3" fontSize="sm" lineHeight="1.625" color="fg/80">
                 {p.focus}
-              </p>
-            </li>
+              </Text>
+            </Box>
           ))}
         </Reveal>
-      </div>
-    </section>
+      </Container>
+    </Box>
   );
 }

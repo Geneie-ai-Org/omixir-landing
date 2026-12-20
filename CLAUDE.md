@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project
 
 Marketing/landing site for Omixir Bioinformatics, built with TanStack Start (React 19 + file-based
-routing), TypeScript, and Tailwind CSS v4. Managed via [Lovable](https://lovable.dev) — commits
+routing), TypeScript, and Chakra UI v3 (Emotion). Managed via [Lovable](https://lovable.dev) — commits
 pushed to the connected branch sync back into the Lovable editor.
 
 Package manager is **bun** (see `bun.lock`, `bunfig.toml`), though scripts are also runnable via npm.
@@ -82,11 +82,19 @@ without the others can silently stop covering the h3-swallowed case.
 
 ### UI components
 
-`src/components/ui/` is shadcn/ui (see `components.json`: "new-york" style, slate base color, CSS
-variables, no prefix). Path aliases (`@/components`, `@/lib`, `@/hooks`, `@/ui`) are configured in
-both `components.json` and `tsconfig.json` (`@/*` → `./src/*`). Regenerate/add shadcn components
-through the shadcn CLI rather than hand-rolling equivalents, to stay consistent with the existing
-set.
+The UI is Chakra UI v3. The design system lives in `src/theme/index.ts` (`createSystem` on top of
+`defaultConfig`): fonts, radii, easing tokens, keyframes, semantic colour tokens (`bg`, `fg`, `border`,
+plus the `brand` action palette, the `data` palette and `signal.*`), and the Button recipe with the
+0.97 press. The site is dark only: `<html class="dark">` is set in `__root.tsx` and the semantic tokens
+carry the dark values directly. `src/components/provider.tsx` wraps the app in `ChakraProvider` inside
+the root shell, so the 404 and error screens are styled too. Reveal-on-scroll and reduced-motion rules
+are plain CSS in `src/theme/motion.tsx` (Emotion `Global`), because they target data attributes.
+
+- Style with Chakra props and tokens (`bg="bg.panel"`, `color="fg.muted"`), not raw colours.
+- Gradients are constants in `src/theme/index.ts`. `CtaButton` is the gradient call to action.
+- Pass image dimensions to `Image` as `htmlWidth` / `htmlHeight`; `width` / `height` are style props
+  and numbers resolve to size tokens.
+- Tailwind and shadcn were removed. Do not add them back: Chakra's reset overrides Tailwind utilities.
 
 ### Linting/formatting
 

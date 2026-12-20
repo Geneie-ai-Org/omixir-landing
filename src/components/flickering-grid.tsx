@@ -1,7 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { cn } from "@/lib/utils";
-
 interface FlickeringGridProps extends React.HTMLAttributes<HTMLDivElement> {
   squareSize?: number;
   gridGap?: number;
@@ -9,7 +7,6 @@ interface FlickeringGridProps extends React.HTMLAttributes<HTMLDivElement> {
   color?: string;
   width?: number;
   height?: number;
-  className?: string;
   maxOpacity?: number;
 }
 
@@ -35,7 +32,6 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
   color = "rgb(0, 0, 0)",
   width,
   height,
-  className,
   maxOpacity = 0.3,
   ...props
 }) => {
@@ -200,11 +196,10 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
   }, [setupCanvas, updateSquares, drawGrid, width, height, isInView]);
 
   return (
-    <div ref={containerRef} className={cn("h-full w-full", className)} {...props}>
+    <div ref={containerRef} {...props} style={{ width: "100%", height: "100%", ...props.style }}>
       <canvas
         ref={canvasRef}
-        className="pointer-events-none"
-        style={{ width: canvasSize.width, height: canvasSize.height }}
+        style={{ pointerEvents: "none", width: canvasSize.width, height: canvasSize.height }}
       />
     </div>
   );
