@@ -2,6 +2,7 @@ import { hashScroll } from "@/lib/scroll";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Reveal } from "@/components/reveal";
+import { Team } from "@/components/team";
 import {
   ArrowRight,
   Dna,
@@ -382,6 +383,8 @@ function Home() {
       </section>
 
       {/* Contact */}
+      <Team />
+
       <section id="contact" className="scroll-mt-16">
         <div className="gradient-brand-soft">
           <div className="mx-auto max-w-5xl px-6 py-16 text-center md:py-20">
