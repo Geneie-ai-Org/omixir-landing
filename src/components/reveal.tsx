@@ -9,7 +9,8 @@ type RevealProps = {
   /** px travelled on the way in. */
   y?: number;
   x?: number;
-  blur?: boolean;
+  /** Play on first paint instead of waiting for scroll. For above-the-fold content. */
+  immediate?: boolean;
   /** Stagger direct children instead of moving this element as one block. */
   stagger?: boolean;
   className?: string;
@@ -23,7 +24,7 @@ export function Reveal({
   delay = 0,
   y = 14,
   x = 0,
-  blur = false,
+  immediate = false,
   stagger = false,
   className,
   id,
@@ -33,7 +34,7 @@ export function Reveal({
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || immediate) return;
 
     // No observer (very old browsers, some test envs): show immediately.
     if (typeof IntersectionObserver === "undefined") {
@@ -52,7 +53,7 @@ export function Reveal({
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [immediate]);
 
   const revealVars = {
     "--reveal-delay": `${delay}ms`,
@@ -67,7 +68,7 @@ export function Reveal({
     id,
     style: revealVars,
     ...(stagger ? { "data-reveal-stagger": "" } : { "data-reveal": "" }),
-    ...(blur ? { "data-reveal-blur": "" } : {}),
+    ...(immediate ? { "data-reveal-now": "" } : {}),
   };
 
   return <Tag {...attrs}>{children}</Tag>;

@@ -1,3 +1,4 @@
+import { hashScroll } from "@/lib/scroll";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Reveal } from "@/components/reveal";
 import { ArrowRight, Dna, Layers, Brain, FileCheck2, Users } from "lucide-react";
@@ -23,7 +24,7 @@ function AssurePage() {
     <>
       <section className="relative overflow-hidden gradient-brand-soft">
         <div className="mx-auto grid max-w-7xl gap-12 px-6 py-20 md:grid-cols-2 md:py-28">
-          <Reveal stagger className="flex flex-col justify-center">
+          <Reveal immediate stagger className="flex flex-col justify-center">
             <span className="inline-flex w-fit items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-secondary">
               <Dna className="h-3.5 w-3.5" strokeWidth={1.75} /> Flagship Platform
             </span>
@@ -38,8 +39,8 @@ function AssurePage() {
               <Link
                 to="/"
                 hash="contact"
-                hashScrollIntoView={{ behavior: "smooth" }}
-                className="group inline-flex items-center gap-2 rounded-md gradient-brand px-5 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition-[box-shadow,transform] duration-200 hover:shadow-xl hover:shadow-primary/30 active:translate-y-px"
+                hashScrollIntoView={hashScroll()}
+                className="group inline-flex items-center gap-2 rounded-md gradient-brand px-5 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20 press glow"
               >
                 Request a Demo
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -48,6 +49,7 @@ function AssurePage() {
           </Reveal>
 
           <Reveal
+            immediate
             delay={160}
             className="rounded-2xl border border-border bg-card p-6 shadow-xl shadow-black/30"
           >

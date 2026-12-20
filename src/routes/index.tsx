@@ -1,3 +1,4 @@
+import { hashScroll } from "@/lib/scroll";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Reveal } from "@/components/reveal";
@@ -71,7 +72,7 @@ function Home() {
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 gradient-brand-soft" />
         <div className="relative mx-auto grid max-w-7xl gap-12 px-6 py-16 md:grid-cols-2 md:py-24 lg:py-28">
-          <Reveal stagger className="flex flex-col justify-center">
+          <Reveal immediate stagger className="flex flex-col justify-center">
             <h1 className="text-[2.125rem] font-bold leading-[1.1] tracking-tight text-foreground md:text-[2.625rem] lg:text-[3.5rem]">
               The Precision Genomics Platform for{" "}
               <span className="text-secondary">Clinical Diagnostics</span>
@@ -83,7 +84,7 @@ function Home() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/products/assure"
-                className="group inline-flex items-center gap-2 rounded-md gradient-brand px-5 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition-[box-shadow,transform] duration-200 hover:shadow-xl hover:shadow-primary/30 active:translate-y-px"
+                className="group inline-flex items-center gap-2 rounded-md gradient-brand px-5 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20 press glow"
               >
                 Explore Assure
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -92,14 +93,14 @@ function Home() {
                 href="https://geneie.chat/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-md border border-border-strong bg-card px-5 py-3 text-sm font-semibold text-foreground transition-colors duration-200 hover:border-primary hover:text-primary active:translate-y-px"
+                className="inline-flex items-center gap-2 rounded-md border border-border-strong bg-card px-5 py-3 text-sm font-semibold text-foreground press hover:border-primary hover:text-primary"
               >
                 Meet Geneie AI
               </a>
             </div>
           </Reveal>
 
-          <Reveal delay={160} className="relative flex items-center justify-center">
+          <Reveal immediate delay={160} className="relative flex items-center justify-center">
             <HeroGraphic />
           </Reveal>
         </div>
@@ -183,7 +184,7 @@ function Home() {
               {SPECIALTIES.map(({ t, span, feature, bg }) => (
                 <li
                   key={t}
-                  className={`group relative isolate flex min-h-36 items-center justify-center overflow-hidden rounded-2xl bg-card p-6 text-center shadow-lg shadow-black/20 transition-shadow duration-600 ease-in-out hover:shadow-xl hover:shadow-black/40 ${span}`}
+                  className={`group relative isolate flex min-h-36 items-center justify-center overflow-hidden rounded-2xl bg-card p-6 text-center shadow-lg shadow-black/20  ${span}`}
                 >
                   <img
                     src={bg}
@@ -191,7 +192,7 @@ function Home() {
                     aria-hidden
                     loading="lazy"
                     decoding="async"
-                    className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-fill opacity-[0.30] saturate-[0.18] transition-[opacity,transform,filter] duration-500 ease-out group-hover:scale-105 group-hover:opacity-70 group-hover:saturate-70"
+                    className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-fill opacity-[0.30] saturate-[0.4] transition-[opacity,scale] duration-300 ease-out group-hover:scale-105 group-hover:opacity-70"
                   />
                   <span
                     className={`font-medium leading-snug text-foreground ${
@@ -406,6 +407,8 @@ function Home() {
 
 function ContactForm() {
   const [sent, setSent] = useState(false);
+  const [lockedHeight, setLockedHeight] = useState<number>();
+  const formRef = useRef<HTMLFormElement>(null);
 
   return (
     <Reveal className="grid gap-10 md:grid-cols-5">
@@ -418,7 +421,7 @@ function ContactForm() {
           <ContactItem icon={<Mail className="h-5 w-5" />} label="Email">
             <a
               href="mailto:support@omixir.com"
-              className="rounded-sm transition-colors duration-150 hover:text-primary"
+              className="inline-flex min-h-11 items-center rounded-sm transition-colors duration-150 hover:text-primary md:min-h-0"
             >
               support@omixir.com
             </a>
@@ -426,7 +429,7 @@ function ContactForm() {
           <ContactItem icon={<Phone className="h-5 w-5" />} label="Phone">
             <a
               href="tel:+919900638928"
-              className="rounded-sm transition-colors duration-150 hover:text-primary"
+              className="inline-flex min-h-11 items-center rounded-sm transition-colors duration-150 hover:text-primary md:min-h-0"
             >
               +91 99006 38928
             </a>
@@ -436,11 +439,14 @@ function ContactForm() {
 
       <div className="md:col-span-3">
         <form
+          ref={formRef}
           onSubmit={(e) => {
             e.preventDefault();
+            setLockedHeight(formRef.current?.offsetHeight);
             setSent(true);
           }}
-          className="rounded-2xl border border-border bg-card p-6 shadow-lg shadow-black/20 md:p-8"
+          style={lockedHeight ? { minHeight: lockedHeight } : undefined}
+          className="flex flex-col justify-center rounded-2xl border border-border bg-card p-6 shadow-lg shadow-black/20 md:p-8"
         >
           {sent ? (
             <div className="animate-swap-in flex flex-col items-center justify-center py-12 text-center">
@@ -464,7 +470,7 @@ function ContactForm() {
                 <select
                   id="contact-subject"
                   name="subject"
-                  className="mt-1.5 w-full rounded-md border border-input bg-muted px-3 py-2 text-sm text-foreground outline-none transition-colors duration-150 hover:border-border-strong focus:border-primary"
+                  className="mt-1.5 w-full rounded-md border border-input bg-muted px-3 py-2.5 text-base text-foreground md:py-2 md:text-sm outline-none transition-[color,border-color,box-shadow] duration-150 hover:border-border-strong focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40"
                 >
                   <option>Assure Inquiry</option>
                   <option>Geneie Demo</option>
@@ -481,12 +487,12 @@ function ContactForm() {
                   name="message"
                   rows={5}
                   required
-                  className="mt-1.5 w-full rounded-md border border-input bg-muted px-3 py-2 text-sm text-foreground outline-none transition-colors duration-150 hover:border-border-strong focus:border-primary"
+                  className="mt-1.5 w-full rounded-md border border-input bg-muted px-3 py-2.5 text-base text-foreground md:py-2 md:text-sm outline-none transition-[color,border-color,box-shadow] duration-150 hover:border-border-strong focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40"
                 />
               </div>
               <button
                 type="submit"
-                className="group inline-flex w-full items-center justify-center gap-2 rounded-md gradient-brand px-5 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition-[box-shadow,transform] duration-200 hover:shadow-xl hover:shadow-primary/30 active:translate-y-px"
+                className="group inline-flex w-full items-center justify-center gap-2 rounded-md gradient-brand px-5 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20 press glow"
               >
                 Send message
                 <Send className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -546,7 +552,7 @@ function Field({
         name={name}
         type={type}
         required={required}
-        className="mt-1.5 w-full rounded-md border border-input bg-muted px-3 py-2 text-sm text-foreground outline-none transition-colors duration-150 hover:border-border-strong focus:border-primary"
+        className="mt-1.5 w-full rounded-md border border-input bg-muted px-3 py-2.5 text-base text-foreground md:py-2 md:text-sm outline-none transition-[color,border-color,box-shadow] duration-150 hover:border-border-strong focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40"
       />
     </div>
   );
@@ -573,7 +579,7 @@ function SolutionBlock({
 }) {
   const isExternal = to.startsWith("http");
   const linkClasses =
-    "group mt-8 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors duration-200 hover:text-foreground";
+    "group mt-8 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary transition-colors duration-200 hover:text-foreground";
   const arrow = (
     <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
   );
@@ -623,7 +629,8 @@ function usePausedWhenHidden<T extends Element>() {
     if (!node) return;
 
     let onscreen = false;
-    const sync = () => setRunning(onscreen && !document.hidden);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setRunning(onscreen && !document.hidden && !reduce.matches);
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -634,8 +641,10 @@ function usePausedWhenHidden<T extends Element>() {
     );
     observer.observe(node);
     document.addEventListener("visibilitychange", sync);
+    reduce.addEventListener("change", sync);
 
     return () => {
+      reduce.removeEventListener("change", sync);
       observer.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
@@ -678,7 +687,14 @@ function HeroGraphic() {
         aria-label="A rotating DNA double helix with variants being called along the sequence"
       >
         <defs>
-          <linearGradient id="helix-strand" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient
+            id="helix-strand"
+            gradientUnits="userSpaceOnUse"
+            x1={200 - HELIX_HALF_WIDTH}
+            y1="0"
+            x2={200 + HELIX_HALF_WIDTH}
+            y2="0"
+          >
             <stop offset="0" stopColor="var(--color-primary)" />
             <stop offset="1" stopColor="var(--color-secondary)" />
           </linearGradient>
@@ -701,7 +717,6 @@ function HeroGraphic() {
               animation: running
                 ? `helix-phase ${HELIX_PERIOD}s ease-in-out ${row.delay}s infinite`
                 : undefined,
-              willChange: running ? "transform" : undefined,
             }}
           >
             <line
@@ -830,8 +845,8 @@ function CTASection() {
           <Link
             to="/"
             hash="contact"
-            hashScrollIntoView={{ behavior: "smooth" }}
-            className="group mt-8 inline-flex items-center gap-2 rounded-md gradient-brand px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-[box-shadow,transform] duration-200 hover:shadow-xl hover:shadow-primary/35 active:translate-y-px"
+            hashScrollIntoView={hashScroll()}
+            className="group mt-8 inline-flex items-center gap-2 rounded-md gradient-brand px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 press hover:shadow-xl hover:shadow-primary/35"
           >
             Request a Demo
             <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />

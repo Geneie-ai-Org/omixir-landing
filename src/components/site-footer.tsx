@@ -1,3 +1,4 @@
+import { hashScroll } from "@/lib/scroll";
 import { Link } from "@tanstack/react-router";
 import { Linkedin } from "lucide-react";
 
@@ -45,7 +46,7 @@ export function SiteFooter() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Omixir on LinkedIn"
-            className="mt-4 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors duration-150 hover:border-primary hover:text-primary"
+            className="mt-4 inline-flex h-11 w-11 items-center md:h-9 md:w-9 justify-center rounded-full border border-border bg-card text-foreground transition-colors duration-150 hover:border-primary hover:text-primary"
           >
             <Linkedin className="h-4 w-4" strokeWidth={1.75} />
           </a>
@@ -57,7 +58,7 @@ export function SiteFooter() {
             <li>
               <Link
                 to="/products/assure"
-                className="rounded-sm transition-colors duration-150 hover:text-primary"
+                className="inline-flex min-h-11 items-center rounded-sm transition-colors duration-150 hover:text-primary md:min-h-0"
               >
                 Assure
               </Link>
@@ -67,7 +68,7 @@ export function SiteFooter() {
                 href="https://geneie.chat/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-sm transition-colors duration-150 hover:text-primary"
+                className="inline-flex min-h-11 items-center rounded-sm transition-colors duration-150 hover:text-primary md:min-h-0"
               >
                 Geneie
               </a>
@@ -82,8 +83,8 @@ export function SiteFooter() {
               <Link
                 to="/"
                 hash="about"
-                hashScrollIntoView={{ behavior: "smooth" }}
-                className="rounded-sm transition-colors duration-150 hover:text-primary"
+                hashScrollIntoView={hashScroll()}
+                className="inline-flex min-h-11 items-center rounded-sm transition-colors duration-150 hover:text-primary md:min-h-0"
               >
                 About
               </Link>
@@ -92,24 +93,33 @@ export function SiteFooter() {
               <Link
                 to="/"
                 hash="contact"
-                hashScrollIntoView={{ behavior: "smooth" }}
-                className="rounded-sm transition-colors duration-150 hover:text-primary"
+                hashScrollIntoView={hashScroll()}
+                className="inline-flex min-h-11 items-center rounded-sm transition-colors duration-150 hover:text-primary md:min-h-0"
               >
                 Contact
               </Link>
             </li>
             <li>
-              <a href="#" className="rounded-sm transition-colors duration-150 hover:text-primary">
+              <a
+                href="#"
+                className="inline-flex min-h-11 items-center rounded-sm transition-colors duration-150 hover:text-primary md:min-h-0"
+              >
                 Privacy Policy
               </a>
             </li>
             <li>
-              <a href="#" className="rounded-sm transition-colors duration-150 hover:text-primary">
+              <a
+                href="#"
+                className="inline-flex min-h-11 items-center rounded-sm transition-colors duration-150 hover:text-primary md:min-h-0"
+              >
                 Terms of Service
               </a>
             </li>
             <li>
-              <a href="#" className="rounded-sm transition-colors duration-150 hover:text-primary">
+              <a
+                href="#"
+                className="inline-flex min-h-11 items-center rounded-sm transition-colors duration-150 hover:text-primary md:min-h-0"
+              >
                 HIPAA / Data Compliance
               </a>
             </li>
