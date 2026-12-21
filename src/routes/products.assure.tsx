@@ -77,28 +77,8 @@ function AssurePage() {
             templateColumns={{ base: "1fr", md: "repeat(2, 1fr)" }}
           >
             <Reveal immediate stagger display="flex" flexDirection="column" justifyContent="center">
-              <Flex
-                w="fit-content"
-                align="center"
-                gap="2"
-                borderRadius="full"
-                borderWidth="1px"
-                borderColor="border"
-                bg="bg.panel"
-                px="3"
-                py="1"
-                fontSize="xs"
-                fontWeight="medium"
-                color="data.fg"
-              >
-                <Icon boxSize="3.5">
-                  <Dna strokeWidth={1.75} />
-                </Icon>
-                Flagship Platform
-              </Flex>
               <Heading
                 as="h1"
-                mt="5"
                 fontSize={{ base: "4xl", md: "5xl", lg: "6xl" }}
                 fontWeight="bold"
                 lineHeight="1.2"

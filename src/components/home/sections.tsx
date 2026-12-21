@@ -81,6 +81,7 @@ export function Stats() {
             </Text>
             <Text
               mt="1"
+              fontFamily="mono"
               fontSize="xs"
               textTransform="uppercase"
               letterSpacing="wider"

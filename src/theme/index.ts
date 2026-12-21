@@ -42,8 +42,9 @@ const config = defineConfig({
     breakpoints: { sm: "40rem", md: "48rem", lg: "64rem", xl: "80rem", "2xl": "96rem" },
     tokens: {
       fonts: {
-        heading: { value: "'Inter', ui-sans-serif, system-ui, sans-serif" },
-        body: { value: "'Open Sans', ui-sans-serif, system-ui, sans-serif" },
+        heading: { value: "'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif" },
+        body: { value: "'Inter', ui-sans-serif, system-ui, sans-serif" },
+        mono: { value: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" },
       },
       radii: {
         sm: { value: "0.375rem" },

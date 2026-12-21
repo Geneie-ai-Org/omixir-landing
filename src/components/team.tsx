@@ -149,7 +149,13 @@ export function Team() {
                   >
                     {p.name}
                   </Heading>
-                  <Text mt="1" fontSize="sm" fontWeight="medium" color="data.fg">
+                  <Text
+                    mt="1"
+                    fontFamily="mono"
+                    fontSize="xs"
+                    letterSpacing="wider"
+                    color="data.fg"
+                  >
                     {p.role}
                   </Text>
                 </Box>
