@@ -9,15 +9,15 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as ProductsRouteImport } from './routes/products'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ProductsGeneieRouteImport } from './routes/products.geneie'
+import { Route as ProductsRouteImport } from './routes/products'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ProductsAssureRouteImport } from './routes/products.assure'
+import { Route as ProductsGeneieRouteImport } from './routes/products.geneie'
 
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProductsRoute = ProductsRouteImport.update({
@@ -25,19 +25,19 @@ const ProductsRoute = ProductsRouteImport.update({
   path: '/products',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
-} as any)
-const ProductsGeneieRoute = ProductsGeneieRouteImport.update({
-  id: '/geneie',
-  path: '/geneie',
-  getParentRoute: () => ProductsRoute,
 } as any)
 const ProductsAssureRoute = ProductsAssureRouteImport.update({
   id: '/assure',
   path: '/assure',
+  getParentRoute: () => ProductsRoute,
+} as any)
+const ProductsGeneieRoute = ProductsGeneieRouteImport.update({
+  id: '/geneie',
+  path: '/geneie',
   getParentRoute: () => ProductsRoute,
 } as any)
 
@@ -66,18 +66,10 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
-    | '/products'
-    | '/sitemap.xml'
-    | '/products/assure'
-    | '/products/geneie'
+    '/' | '/products' | '/sitemap.xml' | '/products/assure' | '/products/geneie'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
-    | '/products'
-    | '/sitemap.xml'
-    | '/products/assure'
-    | '/products/geneie'
+    '/' | '/products' | '/sitemap.xml' | '/products/assure' | '/products/geneie'
   id:
     | '__root__'
     | '/'
@@ -95,11 +87,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/products': {
@@ -109,25 +101,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/products/geneie': {
-      id: '/products/geneie'
-      path: '/geneie'
-      fullPath: '/products/geneie'
-      preLoaderRoute: typeof ProductsGeneieRouteImport
-      parentRoute: typeof ProductsRoute
     }
     '/products/assure': {
       id: '/products/assure'
       path: '/assure'
       fullPath: '/products/assure'
       preLoaderRoute: typeof ProductsAssureRouteImport
+      parentRoute: typeof ProductsRoute
+    }
+    '/products/geneie': {
+      id: '/products/geneie'
+      path: '/geneie'
+      fullPath: '/products/geneie'
+      preLoaderRoute: typeof ProductsGeneieRouteImport
       parentRoute: typeof ProductsRoute
     }
   }
