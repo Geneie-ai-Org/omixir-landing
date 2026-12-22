@@ -8,33 +8,36 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
+import { Box, Button, Flex, Heading, Link as ChakraLink, Text } from "@chakra-ui/react";
 import { useEffect, type ReactNode } from "react";
 
-import appCss from "../styles.css?url";
 import { initAnalytics, capturePageview } from "../lib/analytics";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
+import { Provider } from "../components/provider";
+import { CtaButton } from "../components/cta-button";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
+    <Flex minH="100vh" align="center" justify="center" bg="bg" px="4">
+      <Box maxW="md" textAlign="center">
+        <Heading as="h1" fontSize="7xl" fontWeight="bold" color="fg">
+          404
+        </Heading>
+        <Heading as="h2" mt="4" fontSize="xl" fontWeight="semibold" color="fg">
+          Page not found
+        </Heading>
+        <Text mt="2" fontSize="sm" color="fg.muted">
           The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary-solid px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:brightness-110"
-          >
-            Go home
-          </Link>
-        </div>
-      </div>
-    </div>
+        </Text>
+        <Box mt="6">
+          <CtaButton size="md" asChild>
+            <Link to="/">Go home</Link>
+          </CtaButton>
+        </Box>
+      </Box>
+    </Flex>
   );
 }
 
@@ -46,33 +49,30 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+    <Flex minH="100vh" align="center" justify="center" bg="bg" px="4">
+      <Box maxW="md" textAlign="center">
+        <Heading as="h1" fontSize="xl" fontWeight="semibold" letterSpacing="tight" color="fg">
           This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        </Heading>
+        <Text mt="2" fontSize="sm" color="fg.muted">
           Something went wrong on our end. You can try refreshing or head back home.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
+        </Text>
+        <Flex mt="6" wrap="wrap" justify="center" gap="2">
+          <CtaButton
+            size="md"
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary-solid px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:brightness-110"
           >
             Try again
-          </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
-          </a>
-        </div>
-      </div>
-    </div>
+          </CtaButton>
+          <Button asChild variant="outline" colorPalette="brand">
+            <a href="/">Go home</a>
+          </Button>
+        </Flex>
+      </Box>
+    </Flex>
   );
 }
 
@@ -114,16 +114,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
     ],
     links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
       { rel: "icon", href: "/favicon.svg", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Open+Sans:wght@400;500;600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap",
       },
     ],
   }),
@@ -161,7 +157,7 @@ const STRUCTURED_DATA = {
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <HeadContent />
         <script
@@ -173,7 +169,7 @@ function RootShell({ children }: { children: ReactNode }) {
         />
       </head>
       <body>
-        {children}
+        <Provider>{children}</Provider>
         <Scripts />
       </body>
     </html>
@@ -203,13 +199,37 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="flex min-h-screen flex-col">
+      <Flex minH="100vh" direction="column">
+        <ChakraLink
+          href="#main"
+          srOnly
+          css={{
+            "&:focus": {
+              position: "fixed",
+              left: "1rem",
+              top: "1rem",
+              zIndex: 100,
+              width: "auto",
+              height: "auto",
+              clip: "auto",
+              margin: 0,
+              padding: "0.5rem 1rem",
+              borderRadius: "var(--chakra-radii-md)",
+              background: "var(--chakra-colors-brand-solid)",
+              color: "var(--chakra-colors-brand-contrast)",
+              fontSize: "0.875rem",
+              fontWeight: 500,
+            },
+          }}
+        >
+          Skip to content
+        </ChakraLink>
         <SiteHeader />
-        <main className="flex-1">
+        <Box as="main" id="main" tabIndex={-1} flex="1" outline="none">
           <Outlet />
-        </main>
+        </Box>
         <SiteFooter />
-      </div>
+      </Flex>
     </QueryClientProvider>
   );
 }

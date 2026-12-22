@@ -109,8 +109,8 @@ capability; not the headline position.
 - The contact form's submit handler only sets local state — no message is actually sent, but
   the UI says "Message sent."
 
-**Technical constraints:** TanStack Start (React 19, file-based routing), TypeScript, Tailwind
-CSS v4, shadcn/ui, deployed to Cloudflare via nitro. The repository syncs with Lovable, so
+**Technical constraints:** TanStack Start (React 19, file-based routing), TypeScript, Chakra
+UI v3, deployed to Cloudflare via nitro. The repository syncs with Lovable, so
 published git history must never be rewritten. See CLAUDE.md for the full engineering
 constraints, including the layered SSR error handling that must be preserved.
 

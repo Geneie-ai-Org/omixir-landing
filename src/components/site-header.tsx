@@ -1,193 +1,312 @@
+import {
+  Box,
+  Drawer,
+  Flex,
+  Icon,
+  IconButton,
+  Image,
+  Link as ChakraLink,
+  Menu,
+  Portal,
+  Stack,
+  Text,
+} from "@chakra-ui/react";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { ChevronDown, Menu as MenuIcon, X } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+
+import { CtaButton } from "@/components/cta-button";
+import { hashScroll } from "@/lib/scroll";
+
+const navLinkStyle = {
+  fontSize: "sm",
+  fontWeight: "medium",
+  color: "fg/80",
+  borderRadius: "sm",
+  transitionProperty: "color",
+  transitionDuration: "fast",
+  _hover: { color: "brand.fg", textDecoration: "none" },
+} as const;
+
+function NavLink({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <ChakraLink
+      asChild
+      {...navLinkStyle}
+      css={{ "&[data-status=active]": { color: "var(--chakra-colors-brand-fg)" } }}
+    >
+      <Link to={to} activeOptions={{ exact: to === "/" }}>
+        {children}
+      </Link>
+    </ChakraLink>
+  );
+}
+
+function SectionLink({ hash, children }: { hash: string; children: ReactNode }) {
+  return (
+    <ChakraLink asChild {...navLinkStyle}>
+      <Link to="/" hash={hash} hashScrollIntoView={hashScroll()}>
+        {children}
+      </Link>
+    </ChakraLink>
+  );
+}
+
+const mobileLinkStyle = {
+  display: "block",
+  px: "3",
+  py: "3",
+  borderRadius: "md",
+  fontSize: "sm",
+  fontWeight: "medium",
+  color: "fg",
+  transitionProperty: "background-color",
+  transitionDuration: "fast",
+  _hover: { bg: "bg.muted", textDecoration: "none" },
+} as const;
 
 export function SiteHeader() {
-  const [open, setOpen] = useState(false);
-  const [prodOpen, setProdOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeTimer = useRef<number | undefined>(undefined);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
+  const openMenu = () => {
+    window.clearTimeout(closeTimer.current);
+    setMenuOpen(true);
+  };
+  const closeMenuSoon = () => {
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setMenuOpen(false), 120);
+  };
+
+  const closeDrawer = () => setDrawerOpen(false);
+
+  const logo = (
+    <Link to="/" aria-label="Omixir Bioinformatics home">
+      <Image
+        src="/image.svg"
+        alt="Omixir Bioinformatics"
+        h="14"
+        w="auto"
+        htmlWidth={164}
+        htmlHeight={56}
+      />
+    </Link>
+  );
 
   return (
-    <header className="sticky top-0 z-50 bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-        <Link to="/" className="flex items-center gap-2" aria-label="Omixir Bioinformatics home">
-          <img
-            src="/image.svg"
-            alt="Omixir Bioinformatics"
-            className="h-14 w-auto"
-            width={160}
-            height={32}
-          />
-        </Link>
+    <Box
+      as="header"
+      position="sticky"
+      top="0"
+      zIndex="sticky"
+      bg="bg/85"
+      backdropFilter="blur(12px)"
+    >
+      <Flex h="16" maxW="7xl" mx="auto" px="6" align="center" justify="space-between">
+        {logo}
 
-        <nav className="hidden items-center gap-8 md:flex">
+        <Flex as="nav" display={{ base: "none", md: "flex" }} align="center" gap="8">
           <NavLink to="/">Home</NavLink>
           <SectionLink hash="about">About</SectionLink>
-          <div
-            className="relative"
-            onMouseEnter={() => setProdOpen(true)}
-            onMouseLeave={() => setProdOpen(false)}
+
+          <Menu.Root
+            open={menuOpen}
+            onOpenChange={(e) => setMenuOpen(e.open)}
+            positioning={{ placement: "bottom", gutter: 12 }}
+            lazyMount
+            unmountOnExit
           >
-            <button className="flex items-center gap-1 rounded-sm text-sm font-medium text-foreground/80 transition-colors duration-150 hover:text-primary">
-              Products
-              <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform duration-200 ${prodOpen ? "rotate-180" : ""}`}
-              />
-            </button>
-            {prodOpen && (
-              <div className="absolute left-1/2 top-full w-56 -translate-x-1/2 pt-3">
-                <div className="animate-panel-in overflow-hidden rounded-xl border border-border bg-popover shadow-xl shadow-black/40">
-                  <Link
-                    to="/products/assure"
-                    className="block px-4 py-3 transition-colors duration-150 hover:bg-muted"
+            <Menu.Trigger asChild>
+              <ChakraLink
+                as="button"
+                {...navLinkStyle}
+                display="inline-flex"
+                alignItems="center"
+                gap="1"
+                cursor="pointer"
+                onPointerEnter={openMenu}
+                onPointerLeave={closeMenuSoon}
+              >
+                Products
+                <Icon
+                  boxSize="3.5"
+                  transitionProperty="rotate"
+                  transitionDuration="moderate"
+                  rotate={menuOpen ? "180deg" : "0deg"}
+                >
+                  <ChevronDown />
+                </Icon>
+              </ChakraLink>
+            </Menu.Trigger>
+            <Portal>
+              <Menu.Positioner>
+                <Menu.Content
+                  w="56"
+                  p="0"
+                  overflow="hidden"
+                  bg="bg.emphasized"
+                  borderWidth="1px"
+                  borderColor="border"
+                  borderRadius="xl"
+                  boxShadow="0 20px 25px -5px rgb(0 0 0 / 0.4)"
+                  onPointerEnter={openMenu}
+                  onPointerLeave={closeMenuSoon}
+                >
+                  <Menu.Item value="assure" asChild px="4" py="3" borderRadius="0" display="block">
+                    <Link to="/products/assure">
+                      <Text fontSize="sm" fontWeight="semibold" color="fg">
+                        Assure
+                      </Text>
+                      <Text fontSize="xs" color="fg.muted">
+                        Prenatal & rare disease
+                      </Text>
+                    </Link>
+                  </Menu.Item>
+                  <Menu.Item
+                    value="geneie"
+                    asChild
+                    px="4"
+                    py="3"
+                    borderRadius="0"
+                    display="block"
+                    borderTopWidth="1px"
+                    borderColor="border"
                   >
-                    <div className="text-sm font-semibold text-foreground">Assure</div>
-                    <div className="text-xs text-muted-foreground">Prenatal & rare disease</div>
-                  </Link>
-                  <a
-                    href="https://geneie.chat/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block border-t border-border px-4 py-3 transition-colors duration-150 hover:bg-muted"
-                  >
-                    <div className="text-sm font-semibold text-foreground">Geneie</div>
-                    <div className="text-xs text-muted-foreground">AI genomics assistant</div>
-                  </a>
-                </div>
-              </div>
-            )}
-          </div>
+                    <a href="https://geneie.chat/" target="_blank" rel="noopener noreferrer">
+                      <Text fontSize="sm" fontWeight="semibold" color="fg">
+                        Geneie
+                      </Text>
+                      <Text fontSize="xs" color="fg.muted">
+                        AI genomics assistant
+                      </Text>
+                    </a>
+                  </Menu.Item>
+                </Menu.Content>
+              </Menu.Positioner>
+            </Portal>
+          </Menu.Root>
+
           <SectionLink hash="technology">Technology</SectionLink>
           <SectionLink hash="contact">Contact</SectionLink>
-        </nav>
+        </Flex>
 
-        <div className="hidden md:block">
-          <Link
-            to="/"
-            hash="contact"
-            hashScrollIntoView={{ behavior: "smooth" }}
-            className="inline-flex items-center rounded-md gradient-brand px-4 py-2 text-sm font-medium text-primary-foreground shadow-md shadow-primary/20 transition-[box-shadow,transform] duration-200 hover:shadow-lg hover:shadow-primary/30 active:translate-y-px"
-          >
-            Request a Demo
-          </Link>
-        </div>
-
-        <button
-          className="rounded-md p-2 text-foreground transition-colors duration-150 hover:bg-muted md:hidden"
-          onClick={() => setOpen(!open)}
-          aria-label="Toggle menu"
-          aria-expanded={open}
-        >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
-      </div>
-
-      {open && (
-        <div className="animate-panel-in border-t border-border bg-background md:hidden">
-          <div className="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-4">
-            <MobileLink to="/" onClick={() => setOpen(false)}>
-              Home
-            </MobileLink>
-            <MobileSectionLink hash="about" onClick={() => setOpen(false)}>
-              About
-            </MobileSectionLink>
-            <MobileLink to="/products/assure" onClick={() => setOpen(false)}>
-              Assure
-            </MobileLink>
-            <a
-              href="https://geneie.chat/"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setOpen(false)}
-              className="rounded-md px-3 py-2 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted"
-            >
-              Geneie
-            </a>
-            <MobileSectionLink hash="technology" onClick={() => setOpen(false)}>
-              Technology
-            </MobileSectionLink>
-            <MobileSectionLink hash="contact" onClick={() => setOpen(false)}>
-              Contact
-            </MobileSectionLink>
-            <Link
-              to="/"
-              hash="contact"
-              hashScrollIntoView={{ behavior: "smooth" }}
-              onClick={() => setOpen(false)}
-              className="mt-2 inline-flex items-center justify-center rounded-md gradient-brand px-4 py-2 text-sm font-medium text-primary-foreground shadow-md shadow-primary/20 transition-[box-shadow,transform] duration-200 hover:shadow-lg hover:shadow-primary/30 active:translate-y-px"
-            >
+        <Box display={{ base: "none", md: "block" }}>
+          <CtaButton size="md" asChild>
+            <Link to="/" hash="contact" hashScrollIntoView={hashScroll()}>
               Request a Demo
             </Link>
-          </div>
-        </div>
-      )}
-    </header>
-  );
-}
+          </CtaButton>
+        </Box>
 
-function NavLink({ to, children }: { to: string; children: React.ReactNode }) {
-  return (
-    <Link
-      to={to}
-      className="rounded-sm text-sm font-medium text-foreground/80 transition-colors duration-150 hover:text-primary"
-      activeProps={{ className: "text-primary" }}
-      activeOptions={{ exact: to === "/" }}
-    >
-      {children}
-    </Link>
-  );
-}
-
-function MobileLink({
-  to,
-  children,
-  onClick,
-}: {
-  to: string;
-  children: React.ReactNode;
-  onClick: () => void;
-}) {
-  return (
-    <Link
-      to={to}
-      onClick={onClick}
-      className="rounded-md px-3 py-2 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted"
-    >
-      {children}
-    </Link>
-  );
-}
-
-function SectionLink({ hash, children }: { hash: string; children: React.ReactNode }) {
-  return (
-    <Link
-      to="/"
-      hash={hash}
-      hashScrollIntoView={{ behavior: "smooth" }}
-      className="rounded-sm text-sm font-medium text-foreground/80 transition-colors duration-150 hover:text-primary"
-    >
-      {children}
-    </Link>
-  );
-}
-
-function MobileSectionLink({
-  hash,
-  children,
-  onClick,
-}: {
-  hash: string;
-  children: React.ReactNode;
-  onClick: () => void;
-}) {
-  return (
-    <Link
-      to="/"
-      hash={hash}
-      hashScrollIntoView={{ behavior: "smooth" }}
-      onClick={onClick}
-      className="rounded-md px-3 py-2 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted"
-    >
-      {children}
-    </Link>
+        <Drawer.Root
+          open={drawerOpen}
+          onOpenChange={(e) => setDrawerOpen(e.open)}
+          placement="top"
+          size="full"
+          initialFocusEl={() => closeRef.current}
+        >
+          <Drawer.Trigger asChild>
+            <IconButton
+              aria-label="Toggle menu"
+              variant="ghost"
+              display={{ base: "inline-flex", md: "none" }}
+              mr="-2"
+              boxSize="11"
+              color="fg"
+              _hover={{ bg: "bg.muted" }}
+            >
+              <MenuIcon />
+            </IconButton>
+          </Drawer.Trigger>
+          <Portal>
+            <Drawer.Backdrop />
+            <Drawer.Positioner>
+              <Drawer.Content
+                bg="bg"
+                h="auto"
+                maxH="100dvh"
+                borderBottomWidth="1px"
+                borderColor="border"
+              >
+                <Flex
+                  h="16"
+                  maxW="7xl"
+                  w="full"
+                  mx="auto"
+                  px="6"
+                  align="center"
+                  justify="space-between"
+                >
+                  {logo}
+                  <Drawer.CloseTrigger asChild position="static">
+                    <IconButton
+                      ref={closeRef}
+                      aria-label="Close menu"
+                      variant="ghost"
+                      mr="-2"
+                      boxSize="11"
+                      color="fg"
+                      _hover={{ bg: "bg.muted" }}
+                    >
+                      <X />
+                    </IconButton>
+                  </Drawer.CloseTrigger>
+                </Flex>
+                <Drawer.Body px="6" pb="6" pt="2">
+                  <Stack gap="1">
+                    <ChakraLink asChild {...mobileLinkStyle}>
+                      <Link to="/" onClick={closeDrawer}>
+                        Home
+                      </Link>
+                    </ChakraLink>
+                    {["about", "technology", "contact"].map((hash) => (
+                      <ChakraLink asChild key={hash} {...mobileLinkStyle}>
+                        <Link
+                          to="/"
+                          hash={hash}
+                          hashScrollIntoView={hashScroll()}
+                          onClick={closeDrawer}
+                        >
+                          {hash[0].toUpperCase() + hash.slice(1)}
+                        </Link>
+                      </ChakraLink>
+                    ))}
+                    <ChakraLink asChild {...mobileLinkStyle}>
+                      <Link to="/products/assure" onClick={closeDrawer}>
+                        Assure
+                      </Link>
+                    </ChakraLink>
+                    <ChakraLink asChild {...mobileLinkStyle}>
+                      <a
+                        href="https://geneie.chat/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={closeDrawer}
+                      >
+                        Geneie
+                      </a>
+                    </ChakraLink>
+                    <CtaButton size="lg" mt="3" w="full" asChild>
+                      <Link
+                        to="/"
+                        hash="contact"
+                        hashScrollIntoView={hashScroll()}
+                        onClick={closeDrawer}
+                      >
+                        Request a Demo
+                      </Link>
+                    </CtaButton>
+                  </Stack>
+                </Drawer.Body>
+              </Drawer.Content>
+            </Drawer.Positioner>
+          </Portal>
+        </Drawer.Root>
+      </Flex>
+    </Box>
   );
 }

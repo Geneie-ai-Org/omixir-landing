@@ -1,126 +1,162 @@
+import { Box, Flex, Grid, Heading, Icon, Image, Link as ChakraLink, Text } from "@chakra-ui/react";
 import { Link } from "@tanstack/react-router";
 import { Linkedin } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { FlickeringGrid } from "@/components/flickering-grid";
+import { hashScroll } from "@/lib/scroll";
 
 const GRID_MASK = "radial-gradient(ellipse 80% 90% at 50% 0%, #000 15%, transparent 90%)";
 
+const linkStyle = {
+  display: "inline-flex",
+  alignItems: "center",
+  minH: { base: "11", md: "0" },
+  borderRadius: "sm",
+  transitionProperty: "color",
+  transitionDuration: "fast",
+  _hover: { color: "brand.fg", textDecoration: "none" },
+} as const;
+
+function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Box>
+      <Heading as="h4" fontSize="sm" fontWeight="semibold" color="fg">
+        {title}
+      </Heading>
+      <Box as="ul" mt="4" display="grid" gap={{ base: "0", md: "2" }} fontSize="sm">
+        {children}
+      </Box>
+    </Box>
+  );
+}
+
 export function SiteFooter() {
   return (
-    <footer className="relative isolate overflow-hidden border-t border-border bg-surface-band text-muted-foreground">
-      {/*
-        Squares are the teal data/insight accent, not the violet action colour —
-        this is atmosphere, and spending the action hue on it would dilute the CTAs.
-        maxOpacity is 0.18, not the library's 0.3: at 0.3 a glyph sitting over a
-        fully-lit square drops muted text to 4.41:1, under the AA floor.
-      */}
-      <FlickeringGrid
+    <Box
+      as="footer"
+      position="relative"
+      isolation="isolate"
+      overflow="hidden"
+      borderTopWidth="1px"
+      borderColor="border"
+      bg="bg.subtle"
+      color="fg.muted"
+    >
+      <Box
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10"
-        squareSize={2}
-        gridGap={10}
-        flickerChance={0.22}
-        color="#3aced6"
-        maxOpacity={0.18}
+        position="absolute"
+        inset="0"
+        zIndex="-1"
+        pointerEvents="none"
         style={{ maskImage: GRID_MASK, WebkitMaskImage: GRID_MASK }}
-      />
-      <div className="relative mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-4">
-        <div className="md:col-span-2">
-          <div className="inline-flex items-center">
-            <img
-              src="/image.svg"
-              alt="Omixir Bioinformatics"
-              className="h-14 w-auto"
-              width={160}
-              height={32}
-            />
-          </div>
-          <p className="mt-4 max-w-md text-sm">Defining the Future of Genomic Diagnostics</p>
-          <div className="mt-6 space-y-1 text-sm text-foreground">
-            <div>support@omixir.com</div>
-            <div>+91 99006 38928</div>
-          </div>
-          <a
+      >
+        <FlickeringGrid
+          aria-hidden
+          squareSize={2}
+          gridGap={10}
+          flickerChance={0.22}
+          color="#3aced6"
+          maxOpacity={0.18}
+        />
+      </Box>
+      <Grid
+        position="relative"
+        maxW="7xl"
+        mx="auto"
+        px="6"
+        py="14"
+        gap="10"
+        templateColumns={{ base: "1fr", md: "repeat(4, 1fr)" }}
+      >
+        <Box gridColumn={{ md: "span 2" }}>
+          <Image
+            src="/image.svg"
+            alt="Omixir Bioinformatics"
+            h="14"
+            w="auto"
+            htmlWidth={164}
+            htmlHeight={56}
+          />
+          <Text mt="4" maxW="md" fontSize="sm">
+            Defining the Future of Genomic Diagnostics
+          </Text>
+          <Box mt="6" fontSize="sm" color="fg">
+            <Text>support@omixir.com</Text>
+            <Text>+91 99006 38928</Text>
+          </Box>
+          <ChakraLink
             href="https://www.linkedin.com/company/omixir/"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Omixir on LinkedIn"
-            className="mt-4 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors duration-150 hover:border-primary hover:text-primary"
+            mt="4"
+            display="inline-flex"
+            alignItems="center"
+            justifyContent="center"
+            boxSize={{ base: "11", md: "9" }}
+            borderRadius="full"
+            borderWidth="1px"
+            borderColor="border"
+            bg="bg.panel"
+            color="fg"
+            transitionProperty="color, border-color"
+            transitionDuration="fast"
+            _hover={{ borderColor: "brand.fg", color: "brand.fg", textDecoration: "none" }}
           >
-            <Linkedin className="h-4 w-4" strokeWidth={1.75} />
-          </a>
-        </div>
+            <Icon boxSize="4">
+              <Linkedin strokeWidth={1.75} />
+            </Icon>
+          </ChakraLink>
+        </Box>
 
-        <div>
-          <h4 className="text-sm font-semibold text-foreground">Products</h4>
-          <ul className="mt-4 space-y-2 text-sm">
-            <li>
-              <Link
-                to="/products/assure"
-                className="rounded-sm transition-colors duration-150 hover:text-primary"
-              >
-                Assure
-              </Link>
-            </li>
-            <li>
-              <a
-                href="https://geneie.chat/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-sm transition-colors duration-150 hover:text-primary"
-              >
-                Geneie
-              </a>
-            </li>
-          </ul>
-        </div>
+        <FooterColumn title="Products">
+          <li>
+            <ChakraLink asChild {...linkStyle}>
+              <Link to="/products/assure">Assure</Link>
+            </ChakraLink>
+          </li>
+          <li>
+            <ChakraLink
+              href="https://geneie.chat/"
+              target="_blank"
+              rel="noopener noreferrer"
+              {...linkStyle}
+            >
+              Geneie
+            </ChakraLink>
+          </li>
+        </FooterColumn>
 
-        <div>
-          <h4 className="text-sm font-semibold text-foreground">Company</h4>
-          <ul className="mt-4 space-y-2 text-sm">
-            <li>
-              <Link
-                to="/"
-                hash="about"
-                hashScrollIntoView={{ behavior: "smooth" }}
-                className="rounded-sm transition-colors duration-150 hover:text-primary"
-              >
+        <FooterColumn title="Company">
+          <li>
+            <ChakraLink asChild {...linkStyle}>
+              <Link to="/" hash="about" hashScrollIntoView={hashScroll()}>
                 About
               </Link>
-            </li>
-            <li>
-              <Link
-                to="/"
-                hash="contact"
-                hashScrollIntoView={{ behavior: "smooth" }}
-                className="rounded-sm transition-colors duration-150 hover:text-primary"
-              >
+            </ChakraLink>
+          </li>
+          <li>
+            <ChakraLink asChild {...linkStyle}>
+              <Link to="/" hash="contact" hashScrollIntoView={hashScroll()}>
                 Contact
               </Link>
+            </ChakraLink>
+          </li>
+          {["Privacy Policy", "Terms of Service", "HIPAA / Data Compliance"].map((t) => (
+            <li key={t}>
+              <ChakraLink href="#" {...linkStyle}>
+                {t}
+              </ChakraLink>
             </li>
-            <li>
-              <a href="#" className="rounded-sm transition-colors duration-150 hover:text-primary">
-                Privacy Policy
-              </a>
-            </li>
-            <li>
-              <a href="#" className="rounded-sm transition-colors duration-150 hover:text-primary">
-                Terms of Service
-              </a>
-            </li>
-            <li>
-              <a href="#" className="rounded-sm transition-colors duration-150 hover:text-primary">
-                HIPAA / Data Compliance
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
-      <div className="relative border-t border-border">
-        <div className="mx-auto max-w-7xl px-6 py-5 text-xs text-muted-foreground">
+          ))}
+        </FooterColumn>
+      </Grid>
+      <Box position="relative" borderTopWidth="1px" borderColor="border">
+        <Flex maxW="7xl" mx="auto" px="6" py="5" fontSize="xs" color="fg.muted">
           Copyright © 2026 Omixir Bioinformatics Pvt. Ltd. All rights reserved.
-        </div>
-      </div>
-    </footer>
+        </Flex>
+      </Box>
+    </Box>
   );
 }
